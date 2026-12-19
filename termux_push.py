@@ -21,7 +21,7 @@ import sys
 import time
 import urllib.error
 import urllib.request
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 
 SCRIPT_DIR = Path(__file__).resolve().parent
@@ -36,7 +36,7 @@ except ImportError:
 
 LANG = "en"  # با resolve_language() در ابتدای main() تعیین می‌شه
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 UPDATE_URL = "https://raw.githubusercontent.com/sidiqireshad-Mxi/termux-push/main/termux_push.py"
 DEV_NAME = "Ahmad Reshad Sidiqi"
 CHANNEL_URL = "https://t.me/digit_bazar"
@@ -342,6 +342,102 @@ MESSAGES = {
         "en": "⚠️ Update failed: {error}\nYour current version was not changed.",
     },
 }
+
+
+MESSAGES.update({
+    "menu_manage": {
+        "fa": "  {n}. + مدیریت / حذف ریپوهای گیت‌هاب",
+        "en": "  {n}. + Manage / delete repos on GitHub",
+    },
+    "menu_github_more": {
+        "fa": "  ... {shown} از {total} ریپو نشون داده شد (بقیه: گزینه‌ی clone با اسم)",
+        "en": "  ... showing {shown} of {total} (others: use clone-by-name)",
+    },
+    "mg_loading": {
+        "fa": "\nدر حال گرفتن لیست ریپوها...",
+        "en": "\nLoading your repos...",
+    },
+    "mg_load_failed": {
+        "fa": "لیست ریپوها گرفته نشد: {error}",
+        "en": "Couldn't load repos: {error}",
+    },
+    "mg_no_repos": {
+        "fa": "ریپویی پیدا نشد.",
+        "en": "No repos found.",
+    },
+    "mg_header": {
+        "fa": "\nمدیریت ریپوها — {shown}/{total} | صفحه {page}/{pages} | انتخاب‌شده: {sel}",
+        "en": "\nManage repos — {shown}/{total} | page {page}/{pages} | selected: {sel}",
+    },
+    "mg_help": {
+        "fa": "P/U=خصوصی/عمومی  !=ستاره/fork/push اخیر  A=آرشیو\nعدد = انتخاب/لغو (مثلاً 5 12 20..30)\nn/p صفحه | s متن=جستجو | f old|empty|all\nx انتخاب‌ها | c پاک | d حذف | a آرشیو | u خروج از آرشیو | q بازگشت",
+        "en": "P/U=private/public  !=stars/forks/recent push  A=archived\nnumbers = select/unselect (e.g. 5 12 20..30)\nn/p page | s <text> search | f old|empty|all\nx selected | c clear | d delete | a archive | u unarchive | q back",
+    },
+    "mg_hint": {
+        "fa": "(? راهنما | n/p صفحه | d حذف | q بازگشت)",
+        "en": "(? help | n/p page | d delete | q back)",
+    },
+    "mg_prompt": {
+        "fa": "> ",
+        "en": "> ",
+    },
+    "mg_bad_input": {
+        "fa": "ورودی نامعتبر: {bad}",
+        "en": "Invalid input: {bad}",
+    },
+    "mg_nothing_selected": {
+        "fa": "هیچ ریپویی انتخاب نشده.",
+        "en": "Nothing is selected.",
+    },
+    "mg_selected_title": {
+        "fa": "\nانتخاب‌شده ({n}):",
+        "en": "\nSelected ({n}):",
+    },
+    "mg_confirm_delete": {
+        "fa": "\n⚠️ حذف دائمی {n} ریپو. برای تأیید دقیقاً DELETE تایپ کن (غیر از این = لغو): ",
+        "en": "\n⚠️ PERMANENTLY delete {n} repo(s). Type DELETE to confirm (anything else cancels): ",
+    },
+    "mg_confirm_archive": {
+        "fa": "\n{n} ریپو آرشیو بشه؟ [y/N]: ",
+        "en": "\nArchive {n} repo(s)? [y/N]: ",
+    },
+    "mg_confirm_unarchive": {
+        "fa": "\n{n} ریپو از آرشیو دربیاد؟ [y/N]: ",
+        "en": "\nUnarchive {n} repo(s)? [y/N]: ",
+    },
+    "mg_cancelled": {
+        "fa": "لغو شد.",
+        "en": "Cancelled.",
+    },
+    "mg_ok_item": {
+        "fa": "  ✔ {name}",
+        "en": "  ✔ {name}",
+    },
+    "mg_fail_item": {
+        "fa": "  ✘ {name}: {error}",
+        "en": "  ✘ {name}: {error}",
+    },
+    "mg_gone_item": {
+        "fa": "  ✔ {name} (از قبل وجود نداشت)",
+        "en": "  ✔ {name} (was already gone)",
+    },
+    "mg_need_scope": {
+        "fa": "⚠️ توکن اجازه‌ی حذف نداره. توی github.com/settings/tokens تیک delete_repo رو بزن (یا توکن جدید با همه‌ی اجازه‌ها بساز).",
+        "en": "⚠️ Your token isn't allowed to delete. In github.com/settings/tokens tick delete_repo (or create a new token with all scopes).",
+    },
+    "mg_done": {
+        "fa": "تمام: {ok} موفق، {fail} ناموفق.",
+        "en": "Done: {ok} succeeded, {fail} failed.",
+    },
+    "mg_delete_local_prompt": {
+        "fa": "{n} کپی از این ریپوها روی گوشی هست. پوشه‌هاشون هم پاک بشن؟ [y/N]: ",
+        "en": "{n} of these repos also exist on this phone. Delete the local folders too? [y/N]: ",
+    },
+    "mg_local_deleted": {
+        "fa": "پوشه‌های محلی پاک شدن.",
+        "en": "Local folders deleted.",
+    },
+})
 
 
 def t(key, **kwargs):
@@ -841,6 +937,287 @@ def sync_all_repos(token):
     sys.exit(0)
 
 
+# ---------------- مدیریت / حذف ریپوها ----------------
+
+PAGE_SIZE = 20
+
+
+def _api(method, url, token, data=None):
+    body = json.dumps(data).encode() if data is not None else None
+    req = urllib.request.Request(url, data=body, method=method)
+    req.add_header("Authorization", f"token {token}")
+    req.add_header("Accept", "application/vnd.github+json")
+    if data is not None:
+        req.add_header("Content-Type", "application/json")
+    try:
+        with urllib.request.urlopen(req, timeout=20) as resp:
+            raw = resp.read().decode()
+            return resp.status, (json.loads(raw) if raw else {})
+    except urllib.error.HTTPError as e:
+        try:
+            return e.code, json.loads(e.read().decode())
+        except Exception:
+            return e.code, {}
+    except Exception as e:
+        return 0, {"message": str(e)}
+
+
+def fetch_owned_repos(token):
+    """ریپوهای شخصیِ خود کاربر (نه سازمان‌ها). برمی‌گردونه (login, repos) یا (None, error)."""
+    login = get_authenticated_username(token)
+    if not login:
+        return None, "token rejected or no network"
+    repos = []
+    for page in range(1, 31):
+        status, body = _api(
+            "GET",
+            f"https://api.github.com/user/repos?affiliation=owner&per_page=100&page={page}",
+            token)
+        if status != 200 or not isinstance(body, list):
+            return None, (body.get("message") if isinstance(body, dict) else None) or f"HTTP {status}"
+        repos.extend(r for r in body if (r.get("owner") or {}).get("login") == login)
+        if len(body) < 100:
+            break
+    repos.sort(key=lambda r: r.get("pushed_at") or "")  # قدیمی‌ترین push اول؛ هرگز push‌نشده‌ها اول
+    return login, repos
+
+
+def parse_selection(text, max_n):
+    """'5 12, 20..30 65-89' -> (set(اعداد), [ورودی‌های نامعتبر]). خط‌تیره و ویرگول جداکننده‌ان؛ بازه با .. """
+    nums, bad = set(), []
+    for tok in text.replace(",", " ").replace("-", " ").split():
+        try:
+            if ".." in tok:
+                a, b = tok.split("..", 1)
+                a, b = int(a), int(b)
+                if a > b:
+                    raise ValueError
+                rng = list(range(a, b + 1))
+            else:
+                rng = [int(tok)]
+        except ValueError:
+            bad.append(tok)
+            continue
+        if any(n < 1 or n > max_n for n in rng):
+            bad.append(tok)
+            continue
+        nums.update(rng)
+    return nums, bad
+
+
+def _days_since(iso):
+    if not iso:
+        return None
+    try:
+        dt = datetime.fromisoformat(iso.replace("Z", "+00:00"))
+        return (datetime.now(timezone.utc) - dt).days
+    except Exception:
+        return None
+
+
+def _is_risky(r):
+    d = _days_since(r.get("pushed_at"))
+    return (r.get("stargazers_count", 0) > 0 or r.get("forks_count", 0) > 0
+            or (d is not None and d < 30))
+
+
+def _size_text(kb):
+    if not kb:
+        return "empty"
+    return f"{kb / 1024:.1f}M" if kb >= 1024 else f"{kb}K"
+
+
+def _repo_line(n, r, selected):
+    tag = ("P" if r.get("private") else "U") + ("!" if _is_risky(r) else "") + ("A" if r.get("archived") else "")
+    date = (r.get("pushed_at") or "never")[:10]
+    mark = "*" if r["full_name"] in selected else " "
+    return f"{n:>3}{mark}{r['name']:<20.20} {tag:<3} {date:<10} {_size_text(r.get('size', 0)):>6}"
+
+
+def _describe_risk(r):
+    parts = []
+    if r.get("stargazers_count", 0):
+        parts.append(f"stars {r['stargazers_count']}")
+    if r.get("forks_count", 0):
+        parts.append(f"forks {r['forks_count']}")
+    d = _days_since(r.get("pushed_at"))
+    if d is not None and d < 30:
+        parts.append(f"pushed {d}d ago")
+    return ("  ⚠ " + ", ".join(parts)) if parts else ""
+
+
+def _print_selection(chosen):
+    print(t("mg_selected_title", n=len(chosen)))
+    for r in chosen:
+        vis = "private" if r.get("private") else "public"
+        print(f"  - {r['full_name']} ({vis}){_describe_risk(r)}")
+
+
+def _apply_action(token, chosen, action):
+    """action: delete | archive | unarchive. برمی‌گردونه لیست full_name های موفق."""
+    ok_names, fail = [], 0
+    for r in chosen:
+        full = r["full_name"]
+        if action == "delete":
+            status, body = _api("DELETE", f"https://api.github.com/repos/{full}", token)
+            good = status == 204
+        else:
+            status, body = _api("PATCH", f"https://api.github.com/repos/{full}", token,
+                                {"archived": action == "archive"})
+            good = status == 200
+        if good:
+            ok_names.append(full)
+            print(t("mg_ok_item", name=full))
+            time.sleep(0.4)
+        elif action == "delete" and status == 404:
+            ok_names.append(full)
+            print(t("mg_gone_item", name=full))
+        else:
+            fail += 1
+            print(t("mg_fail_item", name=full, error=(body or {}).get("message", f"HTTP {status}")))
+            if status == 403 and action == "delete":
+                print(t("mg_need_scope"))
+                break
+    print(t("mg_done", ok=len(ok_names), fail=fail))
+    return ok_names
+
+
+def _cleanup_local_store(deleted_full_names):
+    """ریپوهای حذف‌شده رو از لیست این گوشی در میاره؛ پوشه‌ی محلی فقط با تأیید و فقط داخل پوشه‌ی ریپوهای خود اسکریپت پاک می‌شه."""
+    names = {fn.split("/", 1)[1] for fn in deleted_full_names}
+    store = get_repos_store()
+    hit = {k: v for k, v in store.items() if k in names}
+    if not hit:
+        return
+    for k in hit:
+        store.pop(k, None)
+    save_repos_store(store)
+    base = get_repos_base_dir().resolve()
+    inside = []
+    for p in hit.values():
+        try:
+            pp = Path(p).resolve()
+            if pp.exists() and base in pp.parents:
+                inside.append(pp)
+        except Exception:
+            pass
+    if inside and input(t("mg_delete_local_prompt", n=len(inside))).strip().lower() == "y":
+        for pp in inside:
+            shutil.rmtree(pp, ignore_errors=True)
+        print(t("mg_local_deleted"))
+
+
+def manage_repos_flow(token):
+    print(t("mg_loading"))
+    login, repos = fetch_owned_repos(token)
+    if login is None:
+        print(t("mg_load_failed", error=repos))
+        return
+    if not repos:
+        print(t("mg_no_repos"))
+        return
+
+    selected = set()
+    page, query, mode = 1, "", "all"
+    show_help = True
+
+    def current_view():
+        out = []
+        for r in repos:
+            if query and query not in r["name"].lower():
+                continue
+            if mode == "empty" and r.get("size", 0) != 0:
+                continue
+            if mode == "old":
+                d = _days_since(r.get("pushed_at"))
+                if d is not None and d < 365:
+                    continue
+            out.append(r)
+        return out
+
+    while True:
+        view = current_view()
+        pages = max(1, -(-len(view) // PAGE_SIZE))
+        page = min(max(page, 1), pages)
+        print(t("mg_header", shown=len(view), total=len(repos), page=page, pages=pages, sel=len(selected)))
+        start = (page - 1) * PAGE_SIZE
+        for i, r in enumerate(view[start:start + PAGE_SIZE], start + 1):
+            print(_repo_line(i, r, selected))
+        print(t("mg_help") if show_help else t("mg_hint"))
+        show_help = False
+
+        line = input(t("mg_prompt")).strip()
+        low = line.lower()
+        if low in ("q", "quit", "back"):
+            return
+        if low == "":
+            continue
+        if low == "?":
+            show_help = True
+        elif low == "n":
+            page += 1
+        elif low == "p":
+            page -= 1
+        elif low == "s" or low.startswith("s "):
+            query, page = low[1:].strip(), 1
+        elif low.startswith("f"):
+            arg = low[1:].strip()
+            if arg in ("old", "empty", "all"):
+                mode, page = arg, 1
+            else:
+                print(t("mg_bad_input", bad=line))
+        elif low == "c":
+            selected.clear()
+        elif low == "x":
+            chosen = [r for r in repos if r["full_name"] in selected]
+            if chosen:
+                _print_selection(chosen)
+            else:
+                print(t("mg_nothing_selected"))
+        elif low in ("d", "a", "u"):
+            chosen = [r for r in repos if r["full_name"] in selected]
+            if low == "a":
+                chosen = [r for r in chosen if not r.get("archived")]
+            if low == "u":
+                chosen = [r for r in chosen if r.get("archived")]
+            if not chosen:
+                print(t("mg_nothing_selected"))
+                continue
+            _print_selection(chosen)
+            if low == "d":
+                if input(t("mg_confirm_delete", n=len(chosen))).strip() != "DELETE":
+                    print(t("mg_cancelled"))
+                    continue
+                done = _apply_action(token, chosen, "delete")
+                repos[:] = [r for r in repos if r["full_name"] not in done]
+                selected.difference_update(done)
+                if done:
+                    _cleanup_local_store(done)
+            else:
+                key = "mg_confirm_archive" if low == "a" else "mg_confirm_unarchive"
+                if input(t(key, n=len(chosen))).strip().lower() != "y":
+                    print(t("mg_cancelled"))
+                    continue
+                done = _apply_action(token, chosen, "archive" if low == "a" else "unarchive")
+                for r in repos:
+                    if r["full_name"] in done:
+                        r["archived"] = (low == "a")
+                selected.difference_update(done)
+        else:
+            nums, bad = parse_selection(line, len(view))
+            if bad:
+                print(t("mg_bad_input", bad=" ".join(bad)))
+                continue
+            for n in nums:
+                fn = view[n - 1]["full_name"]
+                if fn in selected:
+                    selected.discard(fn)
+                else:
+                    selected.add(fn)
+            if not repos:
+                return
+
+
 def choose_or_create_repo(token):
     store = merged_repos()
     local_names = list(store.keys())
@@ -849,6 +1226,13 @@ def choose_or_create_repo(token):
     if token:
         gh_names = list_github_repos(token)
         github_only_names = [n for n in gh_names if n not in store]
+
+    menu_limit = 15
+    if user_config is not None:
+        menu_limit = int(getattr(user_config, "MENU_GITHUB_LIMIT", 15) or 0)
+    total_github_only = len(github_only_names)
+    if menu_limit > 0:
+        github_only_names = github_only_names[:menu_limit]
 
     print(t("repos_menu_title"))
     idx = 0
@@ -861,12 +1245,16 @@ def choose_or_create_repo(token):
         for name in github_only_names:
             idx += 1
             print(f"  {idx}. {name}")
+        if total_github_only > len(github_only_names):
+            print(t("menu_github_more", shown=len(github_only_names), total=total_github_only))
 
     combined = local_names + github_only_names
     print(t("menu_sync_all", n=len(combined) + 1))
     print(t("menu_create_new", n=len(combined) + 2))
     print(t("menu_clone_by_name", n=len(combined) + 3))
     print(t("menu_link_local", n=len(combined) + 4))
+    if token:
+        print(t("menu_manage", n=len(combined) + 5))
 
     while True:
         choice = input(t("choose_prompt")).strip()
@@ -886,12 +1274,16 @@ def choose_or_create_repo(token):
             return clone_by_name_flow(token, preset_name=name)
         elif num == len(combined) + 1:
             sync_all_repos(token)
+            continue
         elif num == len(combined) + 2:
             return create_new_repo_flow(token)
         elif num == len(combined) + 3:
             return clone_by_name_flow(token)
         elif num == len(combined) + 4:
             return link_existing_repo_flow()
+        elif token and num == len(combined) + 5:
+            manage_repos_flow(token)
+            continue
         print(t("invalid_number"))
 
 
@@ -934,18 +1326,11 @@ def _version_tuple(v):
 
 def check_for_update():
     """
-    حداکثر هر ۱۲ ساعت یک بار نسخه‌ی روی گیت‌هاب رو چک می‌کنه (timeout ۳ ثانیه).
+    هر بار که اسکریپت اجرا می‌شه نسخه‌ی روی گیت‌هاب رو چک می‌کنه (timeout ۳ ثانیه).
     اگه نسخه‌ی جدیدتر بود می‌پرسه؛ فقط با y جایگزین می‌شه. config.py و Input
     هیچ‌وقت دست نمی‌خورن. اگه اینترنت نبود، بی‌صدا رد می‌شه.
     """
     if user_config is not None and getattr(user_config, "UPDATE_CHECK", True) is False:
-        return
-    state_path = Path.home() / ".termux_push_update.json"
-    try:
-        last = json.loads(state_path.read_text()).get("last_check", 0)
-    except Exception:
-        last = 0
-    if time.time() - last < 12 * 3600:
         return
     try:
         req = urllib.request.Request(UPDATE_URL, headers={"User-Agent": "termux-push"})
@@ -953,10 +1338,6 @@ def check_for_update():
             remote_src = resp.read().decode("utf-8")
     except Exception:
         return
-    try:
-        state_path.write_text(json.dumps({"last_check": time.time()}))
-    except Exception:
-        pass
     m = re.search(r'^VERSION\s*=\s*"([^"]+)"', remote_src, re.M)
     if not m or _version_tuple(m.group(1)) <= _version_tuple(VERSION):
         return

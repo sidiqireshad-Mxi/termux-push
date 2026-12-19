@@ -38,7 +38,8 @@ LANGUAGE = "en"
 
 
 # ---------- توکن گیت‌هاب ----------
-# از github.com/settings/tokens بساز (نوع Classic، با دسترسی repo)
+# از github.com/settings/tokens بساز: نوع Classic، Expiration = No expiration (بدون تاریخ انقضا)،
+# و همه‌ی اجازه‌ها (scopes) رو تیک بزن.
 # مثال: "ghp_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
 GITHUB_TOKEN = ""
 
@@ -106,7 +107,14 @@ VERBOSE = False
 
 
 # ---------- چک آپدیت / Update check ----------
-# True  = حداکثر هر ۱۲ ساعت یک بار نسخه‌ی جدید رو چک می‌کنه و فقط با
+# True  = هر بار که اسکریپت اجرا می‌شه نسخه‌ی جدید رو چک می‌کنه و فقط با
 #         تأیید تو (y) آپدیت می‌کنه. config.py و Input دست نمی‌خورن.
 # False = هیچ‌وقت چک نکن.
 UPDATE_CHECK = True
+
+
+# ---------- تعداد ریپوهای گیت‌هاب در منوی اصلی ----------
+# فقط این تعداد از آخرین ریپوهای گیت‌هابت (که روی گوشی نیستن) توی منو
+# نشون داده می‌شه تا منو شلوغ نشه. 0 = همه رو نشون بده.
+# بقیه رو با گزینه‌ی clone-by-name یا «مدیریت ریپوها» می‌تونی ببینی.
+MENU_GITHUB_LIMIT = 15
