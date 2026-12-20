@@ -78,6 +78,10 @@ In the main menu pick **Manage / delete repos on GitHub** (not shown if `DEFAULT
 - **`Author identity unknown`** — handled automatically (a per-repo identity is set if missing).
 - **Push or clone fails** — set `VERBOSE = True` in `config.py` and run again to see the full git output.
 
+## License
+
+MIT — see [LICENSE](LICENSE). Free to use, modify and share; provided "as is", without warranty.
+
 ---
 
 # فارسی
@@ -118,3 +122,7 @@ In the main menu pick **Manage / delete repos on GitHub** (not shown if `DEFAULT
 
 - خطای `Is a directory` یا `No such file`: اول `cd` بزنید و بعد اسکریپت را اجرا کنید.
 - اگر clone یا push خطا داد: در `config.py` مقدار `VERBOSE = True` بگذارید و دوباره اجرا کنید.
+
+## مجوز
+
+مجوز MIT — فایل [LICENSE](LICENSE) را ببینید. استفاده، تغییر و پخش آزاد است؛ بدون هیچ ضمانتی ارائه می‌شود.

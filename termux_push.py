@@ -36,7 +36,7 @@ except ImportError:
 
 LANG = "en"  # با resolve_language() در ابتدای main() تعیین می‌شه
 
-VERSION = "1.1.1"
+VERSION = "1.1.2"
 UPDATE_URL = "https://raw.githubusercontent.com/sidiqireshad-Mxi/termux-push/main/termux_push.py"
 DEV_NAME = "Ahmad Reshad Sidiqi"
 CHANNEL_URL = "https://t.me/digit_bazar"
@@ -300,6 +300,10 @@ MESSAGES = {
     "repo_not_found_404": {
         "fa": "ریپویی با این اسم توی حساب گیت‌هابت پیدا نشد.",
         "en": "No repo with that name was found on your GitHub account.",
+    },
+    "no_token_warning": {
+        "fa": "\n⚠️ توی config.py توکن گیت‌هاب نیست. هر بار موقع push Username/Token می‌پرسه و لیست ریپوها، ساخت و حذف ریپو کار نمی‌کنه. (README ← Install)",
+        "en": "\n⚠️ No GitHub token in config.py. You'll be asked for username/token on every push, and the repo list, creating and deleting repos won't work. (README → Install)",
     },
     "selected_repo_short": {
         "fa": "\nریپو: {name}",
@@ -1388,6 +1392,8 @@ def main():
     ensure_source_dir()
 
     token = get_token_from_config()
+    if not token:
+        print(t("no_token_warning"))
     repo_name, repo_path = resolve_repo(token)
     ensure_safe_directory(repo_path)
 
