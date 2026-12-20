@@ -36,7 +36,7 @@ except ImportError:
 
 LANG = "en"  # با resolve_language() در ابتدای main() تعیین می‌شه
 
-VERSION = "1.1.0"
+VERSION = "1.1.1"
 UPDATE_URL = "https://raw.githubusercontent.com/sidiqireshad-Mxi/termux-push/main/termux_push.py"
 DEV_NAME = "Ahmad Reshad Sidiqi"
 CHANNEL_URL = "https://t.me/digit_bazar"
@@ -1274,7 +1274,7 @@ def choose_or_create_repo(token):
             return clone_by_name_flow(token, preset_name=name)
         elif num == len(combined) + 1:
             sync_all_repos(token)
-            continue
+            return choose_or_create_repo(token)
         elif num == len(combined) + 2:
             return create_new_repo_flow(token)
         elif num == len(combined) + 3:
@@ -1283,7 +1283,7 @@ def choose_or_create_repo(token):
             return link_existing_repo_flow()
         elif token and num == len(combined) + 5:
             manage_repos_flow(token)
-            continue
+            return choose_or_create_repo(token)
         print(t("invalid_number"))
 
 
