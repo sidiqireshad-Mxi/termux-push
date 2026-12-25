@@ -36,7 +36,7 @@ except ImportError:
 
 LANG = "en"  # با resolve_language() در ابتدای main() تعیین می‌شه
 
-VERSION = "1.1.2"
+VERSION = "1.1.3"
 UPDATE_URL = "https://raw.githubusercontent.com/sidiqireshad-Mxi/termux-push/main/termux_push.py"
 DEV_NAME = "Ahmad Reshad Sidiqi"
 CHANNEL_URL = "https://t.me/digit_bazar"
@@ -643,13 +643,33 @@ def sync_before_push(repo_path: Path, token: str, branch: str):
     if not fetched:
         return True  # نتونستیم fetch کنیم؛ بذار push خودش تلاش کنه و اگه لازم بود خطا بده
 
-    rebased = run(["git", "rebase", "FETCH_HEAD"], cwd=repo_path)
-    if not rebased:
-        run(["git", "rebase", "--abort"], cwd=repo_path, show_fail=False)
-        print(t("pull_conflict"))
-        return False
+    # در تداخل، نسخه‌ی فایل‌های Input (commit محلی) برنده است.
+    # (در rebase، "theirs" یعنی commit محلی که روی GitHub بازپخش می‌شه)
+    rebased = run(["git", "rebase", "-X", "theirs", "FETCH_HEAD"],
+                  cwd=repo_path, show_fail=False)
+    if rebased:
+        return True
+    run(["git", "rebase", "--abort"], cwd=repo_path, show_fail=False)
 
-    return True
+    # حالت‌های سخت‌تر (مثلاً فایل روی GitHub حذف شده): merge با اولویت محلی
+    merged = run(["git", "merge", "-X", "ours", "--no-edit", "FETCH_HEAD"],
+                 cwd=repo_path, show_fail=False)
+    if merged:
+        return True
+    unmerged = subprocess.run(
+        ["git", "diff", "--name-only", "--diff-filter=U"],
+        cwd=repo_path, capture_output=True, text=True,
+    ).stdout.split("\n")
+    for path in [x for x in unmerged if x.strip()]:
+        if run(["git", "checkout", "--ours", "--", path], cwd=repo_path, show_fail=False):
+            run(["git", "add", "--", path], cwd=repo_path, show_fail=False)
+        else:
+            run(["git", "rm", "-f", "--", path], cwd=repo_path, show_fail=False)
+    if run(["git", "commit", "--no-edit"], cwd=repo_path, show_fail=False):
+        return True
+    run(["git", "merge", "--abort"], cwd=repo_path, show_fail=False)
+    print(t("pull_conflict"))
+    return False
 
 
 def push_with_token(repo_path: Path, token: str):
